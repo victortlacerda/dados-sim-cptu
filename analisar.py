@@ -221,7 +221,7 @@ def f6_parametros(te, pasta, n_max=20000):
     rng = np.random.default_rng(1)
     pares = [("su_kPa", "su_med_kPa", "su (kPa) — Nkt = 14", True),
              ("OCR", "OCR_med", "OCR — 0,33·Qt (finos)", True),
-             ("Dr", "Dr_med", "Dr — Kulhawy & Mayne", False)]
+             ("Dr", "Dr_med", "Dr — √(Qtn,cs/350)", False)]
     fig, axs = plt.subplots(1, 3, figsize=(13, 4.3))
     res = {}
     for ax, (v, m, tit, log) in zip(axs, pares):

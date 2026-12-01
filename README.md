@@ -145,7 +145,10 @@ par (Q, F) na mesma linha radial do Ic.
 
 `cptu_sim/interpretacao.py` faz o que um engenheiro faria **sem conhecer a verdade**: γ pelo CPT
 (Robertson & Cabal 2010), u0 pelo NA informado, Qtn/Fr/Bq/Ic iterativos, zona no ábaco,
-`su = qn/14`, `OCR = 0,33·Qt` (finos) e `Dr = √(Kc·Qtn/305)` (grossos).
+`su = qn/14`, `OCR = 0,33·Qt` (finos) e `Dr = √(Kc·Qtn/350)` (grossos, forma recomendada no CPT Guide).
+
+**Rótulo recomendado para o artigo:** `sbt2016`. O Guide to CPT (2022) usa o ábaco de Robertson (2016) em todo o
+texto e diz que o Ic não se aplica às zonas 1, 8 e 9 do ábaco de 1990.
 
 ---
 
@@ -218,7 +221,7 @@ Rodada de 01/12/2026, já com o z'50 de Boulanger & DeJong corrigido.
 - **Curva de aprendizado** (F7): F1 macro de 83% com 10 perfis, 89% com 100 e 90% com 400–800. Acima de ~200
   perfis o ganho é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
 - **Correlações de rotina** (F6): su com Nkt = 14 fica dentro de ±30% em 81% dos pontos; OCR = 0,33·Qt
-  em 60%; Dr de Kulhawy & Mayne com erro absoluto < 0,10 em 69% (viés de +0,06).
+  em 60%; Dr = √(Qtn,cs/350) com erro absoluto < 0,10 em 80% (viés de +0,02).
 
 ## Verificações (`testes/`)
 
@@ -241,10 +244,10 @@ Rodada de 01/12/2026, já com o z'50 de Boulanger & DeJong corrigido.
   a reproduzir o ábaco aplicado ao solo sem efeitos de medição. Para "SUCS verdadeira" seria preciso um modelo
   granulometria → resposta do cone, que não existe de forma confiável.
 - **Fronteiras das zonas 1, 8 e 9 (1990)**: são ajustes aproximados das curvas da figura de Robertson (1990),
-  como costumam aparecer em software. **Não estão em Robertson (2010) nem em Robertson (2016)** (conferido);
-  Robertson (2010) trata do ábaco não normalizado (qc/pa × Rf). Para o artigo há duas saídas: usar o rótulo
-  `sbt2016`, que só tem equações publicadas, ou citar a fonte exata dos ajustes de 1990 (por exemplo, o
-  *Guide to Cone Penetration Testing* de Robertson & Cabal, se estiver lá — conferir).
+  como costumam aparecer em software. **Não estão em Robertson (2010), Robertson (2016) nem no Guide to CPT
+  (7ª ed., 2022)** (conferido nos três). O guia diz explicitamente que o índice Ic não se aplica às zonas 1, 8 e 9
+  e passa a usar, em todo o texto, o ábaco de Robertson (2016). **Por isso o rótulo principal do artigo deve ser o
+  `sbt2016`**; o `sbtn` de 1990 fica como comparação, com as zonas 1, 8 e 9 descritas como aproximação gráfica.
 - As equações do filtro de Boulanger & DeJong (2018) foram conferidas no original (eqs. 3–8). Uma versão anterior
   do código tinha a razão de qt do z'50 invertida; corrigida em 01/12/2026.
 - Solos residuais e saprolíticos (comuns no Brasil) **não** seguem o ábaco de solos sedimentares; o banco não os
@@ -283,6 +286,9 @@ testes/test_modelo.py
 - Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an
   update. *Can. Geotech. J.*, 53(12), 1910–1927. doi:10.1139/cgj-2016-0044
 - Robertson, P.K. & Cabal, K.L. (2010). Estimating soil unit weight from CPT. *CPT'10*, Huntington Beach.
+- Robertson, P.K. & Cabal, K.L. (2022). *Guide to Cone Penetration Testing for Geotechnical Engineering*,
+  7th ed. Gregg Drilling LLC, Signal Hill, California (γ, n, Nkt, k = 0,33, St ≈ 7/Fr, Dr² = Qtn,cs/350, IB e CD
+  conferidos aqui).
 - Robertson, P.K. & Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test.
   *Can. Geotech. J.*, 35(3), 442–459.
 

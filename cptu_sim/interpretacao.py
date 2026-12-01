@@ -4,7 +4,8 @@
 - γ estimado pelo CPT (Robertson & Cabal 2010) → σv0; u0 hidrostático pelo NA informado.
 - Qtn, Fr, Bq, Ic (Robertson 2009) e zona SBTn.
 - su = (qt − σv0)/Nkt com Nkt = 14; OCR = 0,33·Qt1 (Kulhawy & Mayne 1990, k = 0,33);
-  Dr = √(Qtn,cs/305) com Qtn,cs = Kc·Qtn (Kulhawy & Mayne 1990 com QC = QOCR = QA = 1).
+  Dr = √(Qtn,cs/350) com Qtn,cs = Kc·Qtn (forma simplificada de Kulhawy & Mayne recomendada no
+  Guide to CPT, Robertson & Cabal 2022, 7ª ed., para areias jovens não cimentadas).
 """
 import numpy as np
 
@@ -32,7 +33,7 @@ def interpretar(z, qt, fs, u2, zw_informado, n_iter=4):
     with np.errstate(invalid="ignore", divide="ignore"):
         su = np.where(Ic > 2.6, qn / NKT_PADRAO, np.nan)
         OCR = np.where(Ic > 2.6, K_OCR * qn / se, np.nan)
-        Dr = np.where(Ic <= 2.6, np.sqrt(np.clip(sbtn.Kc(Ic) * Qtn, 0, None) / 305.0), np.nan)
+        Dr = np.where(Ic <= 2.6, np.sqrt(np.clip(sbtn.Kc(Ic) * Qtn, 0, None) / 350.0), np.nan)
     return dict(gamma=gam, sv=sv, u0=u0, Qtn=Qtn, Fr=Fr, Bq=Bq, Ic=Ic, sbtn=zona,
                 sbt2016=sbtn.sbt_2016(Qtn, Fr),
                 su=su, OCR=OCR, Dr=np.clip(Dr, 0, 1.2))
