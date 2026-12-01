@@ -17,6 +17,9 @@ if not exist ".git" (
   git branch -u origin/main
 )
 
+rem ---- arquivos do GitHub que faltam na pasta sao baixados (nada local e sobrescrito)
+for /f "delims=" %%f in ('git ls-files -d') do git checkout -- "%%f"
+
 rem ---- 2) traz o que estiver mais novo no GitHub (guarda suas mudancas e reaplica)
 echo Baixando atualizacoes do GitHub...
 git pull --rebase --autostash origin main || goto erro

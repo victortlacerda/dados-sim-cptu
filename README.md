@@ -185,6 +185,24 @@ O classificador de referência é um `HistGradientBoostingClassifier` (com pesos
 ponto, log qt, log fs, Rf, Bq, Ic, Qtn, Fr, z e área do cone, mais médias, desvios e extremos em janelas móveis
 de 5, 15 e 41 pontos (10, 30 e 82 cm). É um ponto de partida para o artigo, não o modelo final.
 
+### Resultados iniciais (1000 perfis, semente 2026, teste = 100 perfis / 133 mil pontos)
+
+| método | acerto | acerto balanceado | F1 macro | acerto em camadas < 40 cm |
+|---|---|---|---|---|
+| ábaco SBTn nos dados medidos | 82,9% | 80,0% | 82,0% | 51,3% |
+| classificador (gradient boosting + janelas) | 90,2% | 90,8% | 90,0% | 66,3% |
+
+- O ábaco erra mais o **fino sensível** (recall de 51%, confundido com argila) e o **orgânico** (66%). Os dois ficam
+  perto de fronteiras e sofrem com o γ estimado e com a deriva do fs, que é muito baixo nesses solos.
+  O classificador sobe ambos para cerca de 90%.
+- **Camada fina** (F3): uma camada rígida com menos de 5 dc (~18 cm) é lida com cerca de 66% do qt verdadeiro;
+  uma camada mole com essa espessura é lida 2,6 vezes acima. Com mais de ~20 dc o efeito some.
+  Perto das fronteiras (< 5 cm) o acerto do ábaco cai para ~45%.
+- **Curva de aprendizado** (F7): F1 macro de 84% com 10 perfis, 89% com 100 e 90% com 800. O ganho acima de
+  ~200 perfis é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
+- **Correlações de rotina** (F6): su com Nkt = 14 fica dentro de ±30% em 77% dos pontos; OCR = 0,33·Qt
+  em 57%; Dr de Kulhawy & Mayne com erro absoluto < 0,10 em 67% (viés de +0,07).
+
 ## Verificações (`testes/`)
 
 1. Pontos conhecidos caem nas zonas certas do ábaco.
