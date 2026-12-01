@@ -6,7 +6,9 @@ Referências
 Robertson (1990) – ábaco normalizado Qt–Fr e Qt–Bq.
 Robertson & Wride (1998) – Ic e Kc (areia limpa equivalente).
 Robertson (2009) – Qtn com expoente n variável: n = 0,381·Ic + 0,05·σ'v0/pa − 0,15 ≤ 1.
-Robertson (2010) – fronteiras aproximadas das zonas 1, 8 e 9 (ver `zona_sbtn`).
+Robertson (2016) – ábaco atualizado por comportamento (7 classes, `sbt_2016`), Can. Geotech. J. 53(12).
+As fronteiras das zonas 1, 8 e 9 do ábaco de 1990 em `zona_sbtn` são AJUSTES APROXIMADOS da figura
+original (não publicados como equações em Robertson 2010 nem 2016) — ver README.
 Robertson & Cabal (2010) – peso específico estimado pelo CPT.
 """
 import numpy as np
@@ -82,12 +84,13 @@ def normalizar(qt, fs, u2, sv, u0, n_iter=30):
 def zona_sbtn(Qtn, Fr):
     """Zona SBTn (1–9) no ábaco Qtn–Fr; 0 onde não há dado válido.
 
-    Zonas 2–7 pelos limites de Ic. Zonas 1, 8 e 9 pelas fronteiras aproximadas de
-    Robertson (2010, "Soil behaviour type from the CPT: an update"):
+    Zonas 2–7 pelos limites de Ic (Robertson & Wride 1998). Zonas 1, 8 e 9 por ajustes aproximados
+    das curvas da figura de Robertson (1990), como costumam ser implementados em software (a fonte
+    dessas constantes NÃO foi localizada em Robertson 2010 nem 2016):
       zona 1: Qtn < 12·exp(−1,4·Fr)
       zona 8: 1,5% < Fr ≤ 4,5% e Qtn > 1 / [0,005(Fr−1) − 0,0003(Fr−1)² − 0,002]
       zona 9: Fr > 4,5%        e Qtn > 1 / [0,006(Fr−0,9) − 0,0004(Fr−0,9)² − 0,002]
-    (conferir as constantes no original antes de publicar; ver README).
+    Para um rótulo com equações publicadas, usar `sbt_2016`.
     """
     Qtn = np.asarray(Qtn, dtype=float)
     Fr = np.asarray(Fr, dtype=float)
@@ -106,6 +109,39 @@ def zona_sbtn(Qtn, Fr):
         z = np.where((Fr > 4.5) & (d9 > 0) & (Qtn > 1.0 / d9), 9, z)
     z = np.where(np.isfinite(Ic), z, 0).astype(np.int8)
     return z
+
+
+NOMES_SBT2016 = {0: "sem dado", 1: "CCS argiloso-contrátil-sensível", 2: "CC argiloso-contrátil",
+                 3: "CD argiloso-dilatante", 4: "TC transicional-contrátil", 5: "TD transicional-dilatante",
+                 6: "SC arenoso-contrátil", 7: "SD arenoso-dilatante"}
+SIGLAS_SBT2016 = {0: "-", 1: "CCS", 2: "CC", 3: "CD", 4: "TC", 5: "TD", 6: "SC", 7: "SD"}
+
+
+def indice_IB(Qtn, Fr):
+    """Robertson (2016), eq. 12: IB = 100(Qtn + 10)/(Qtn·Fr + 70)."""
+    return 100.0 * (np.asarray(Qtn) + 10.0) / (np.asarray(Qtn) * np.asarray(Fr) + 70.0)
+
+
+def indice_CD(Qtn, Fr):
+    """Robertson (2016), eq. 10: CD = (Qtn − 11)(1 + 0,06·Fr)^17."""
+    return (np.asarray(Qtn) - 11.0) * (1.0 + 0.06 * np.asarray(Fr)) ** 17
+
+
+def sbt_2016(Qtn, Fr):
+    """Classe de comportamento de Robertson (2016, Fig. 4), 1–7; 0 sem dado.
+
+    IB > 32 arenoso, 22–32 transicional, < 22 argiloso; CD > 70 dilatante, senão contrátil;
+    CCS (sensível, St > ~3,5 por St = 7,1/Fr) onde Qtn < 10 e Fr < 2% (linhas da Fig. 4).
+    """
+    Qtn = np.asarray(Qtn, dtype=float)
+    Fr = np.asarray(Fr, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
+        IB = indice_IB(Qtn, Fr)
+        dil = indice_CD(Qtn, Fr) > 70.0
+        c = np.where(IB > 32, np.where(dil, 7, 6), np.where(IB >= 22, np.where(dil, 5, 4), np.where(dil, 3, 2)))
+        c = np.where((Qtn < 10) & (Fr < 2), 1, c)
+        c = np.where(np.isfinite(IB) & (Qtn > 0) & (Fr > 0), c, 0)
+    return c.astype(np.int8)
 
 
 def Kc(Ic):

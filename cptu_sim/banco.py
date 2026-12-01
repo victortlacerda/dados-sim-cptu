@@ -26,7 +26,8 @@ SERIES_F32 = {
     "Bq_med": ("interpretado", "Bq"), "su_med_kPa": ("interpretado", "su"), "OCR_med": ("interpretado", "OCR"),
     "Dr_med": ("interpretado", "Dr"),
 }
-SERIES_INT = {"sbtn": ("verdade", "sbtn"), "zona_camada": ("verdade", "zona_camada"),
+SERIES_INT = {"sbtn": ("verdade", "sbtn"), "sbt2016": ("verdade", "sbt2016"),
+              "sbt2016_med": ("interpretado", "sbt2016"), "zona_camada": ("verdade", "zona_camada"),
               "id_camada": ("verdade", "id_camada"), "sbtn_med": ("interpretado", "sbtn")}
 
 
@@ -116,7 +117,8 @@ def gerar_banco(n_perfis, semente=2026, saida="saida", nucleos=None, tamanho_lot
                                                        for k in range(1, 10)),
         "divisão: " + ", ".join(f"{k}: {v}" for k, v in meta_df["divisao"].value_counts().items()),
         f"acerto do ábaco nos dados medidos (todos os pontos): "
-        f"{100 * (arr['sbtn_med'][ok] == arr['sbtn'][ok]).mean():.1f}%",
+        f"{100 * (arr['sbtn_med'][ok] == arr['sbtn'][ok]).mean():.1f}% (SBTn 1990) | "
+        f"{100 * (arr['sbt2016_med'][ok] == arr['sbt2016'][ok]).mean():.1f}% (SBT 2016)",
         "",
     ]
     with open(os.path.join(saida, "log_execucao.txt"), "a", encoding="utf-8") as f:

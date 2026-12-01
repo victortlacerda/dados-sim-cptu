@@ -34,4 +34,5 @@ def interpretar(z, qt, fs, u2, zw_informado, n_iter=4):
         OCR = np.where(Ic > 2.6, K_OCR * qn / se, np.nan)
         Dr = np.where(Ic <= 2.6, np.sqrt(np.clip(sbtn.Kc(Ic) * Qtn, 0, None) / 305.0), np.nan)
     return dict(gamma=gam, sv=sv, u0=u0, Qtn=Qtn, Fr=Fr, Bq=Bq, Ic=Ic, sbtn=zona,
+                sbt2016=sbtn.sbt_2016(Qtn, Fr),
                 su=su, OCR=OCR, Dr=np.clip(Dr, 0, 1.2))

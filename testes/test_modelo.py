@@ -126,3 +126,25 @@ def test_rotulos():
         areia = (v["zona_camada"] == 7) & (p["z"] > p["meta"]["zw"])
         if areia.any():
             assert np.nanmedian(np.abs(v["u2"][areia] - v["u0"][areia])) < 100.0
+
+
+# 11. z'50 de B&DJ (eq. 7): solo MAIS FRACO abaixo da ponta é sentido mais longe
+def test_z50_solo_fraco_sentido_longe():
+    z = np.arange(1, 1001) * 0.02
+    dc = 0.0357
+    it = 400
+    k = int(np.ceil(30 * dc / 0.02))
+    j = k + int(round(8 * dc / 0.02))                 # z' ≈ +8 abaixo da ponta
+    homog = np.full_like(z, 100.0)
+    fraco = np.where(z > z[it] + 0.5 * dc, 1.0, 100.0)
+    w_h, _ = medicao.pesos_bdj(z, homog, dc, mq=0.0)
+    w_f, _ = medicao.pesos_bdj(z, fraco, dc, mq=0.0)
+    # com w2 desligado, a diferença vem só do z'50: tem que ser maior com solo fraco abaixo
+    assert w_f[it, j] / w_f[it, k] > 2.0 * w_h[it, j] / w_h[it, k]
+
+
+# 12. classes de Robertson (2016)
+def test_sbt_2016():
+    Qtn = np.array([5, 5, 100, 20, 50, 20, 30])
+    Fr = np.array([0.5, 4, 0.5, 0.5, 6, 2, 2])
+    assert list(sbtn.sbt_2016(Qtn, Fr)) == [1, 2, 7, 6, 3, 4, 5]

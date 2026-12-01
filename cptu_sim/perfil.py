@@ -53,7 +53,7 @@ def gerar_perfil(semente, id_perfil, ruido=True, efeito_cone=True):
     meta = dict(id=int(id_perfil), semente=int(semente), **cen, zw_informado=zw_inf, **eq,
                 n_camadas=sum(c["topo"] < L for c in camadas),
                 n_camadas_finas=sum((c["topo"] < L) and c["fina"] for c in camadas))
-    verd = {k: v[k][:n] for k in ("sv", "u0", "qt", "fs", "u2", "Qtn", "Fr", "Bq", "Ic", "sbtn",
+    verd = {k: v[k][:n] for k in ("sv", "u0", "qt", "fs", "u2", "Qtn", "Fr", "Bq", "Ic", "sbtn", "sbt2016",
                                   "zona_camada", "id_camada", "gamma", "su", "OCR", "Dr", "St")}
     return dict(meta=meta, camadas=[c for c in camadas if c["topo"] < L], z=z, verdade=verd,
                 medido=med, interpretado=itp, dist_fronteira=dist, espessura_camada=esp)

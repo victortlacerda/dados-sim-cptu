@@ -7,12 +7,15 @@
      z'   = (z − z_ponta)/dc                      (positivo abaixo da ponta)
      w1   = C1 / [1 + |z'/z'50|^mz]
      C1   = 1 (abaixo) ; 1 + z'/8 (−4 ≤ z' < 0) ; 0,5 (z' < −4)
-     z'50 = 1 + 2·(C2·z'50,ref − 1)·[1 − 1/(1 + (qt(z')/qt_ponta)^m50)],  C2 = 1 abaixo, 0,8 acima
+     z'50 = 1 + 2·(C2·z'50,ref − 1)·[1 − 1/(1 + (qt_ponta/qt(z'))^m50)],  C2 = 1 abaixo, 0,8 acima
      w2   = √{2 / [1 + (qt(z')/qt_ponta)^mq]}     (solo mais fraco pesa mais)
      wc   = w1·w2 / Σ(w1·w2)  na janela de ±30 dc
 
    z'50,ref = 4, mz = 3, m50 = 0,5, mq = 2 (valores de base dos autores).
-   O fs passa pelos mesmos pesos e depois pela média ao longo da luva.
+   (eqs. 3–8 de B&DJ 2018, conferidas no original.)
+   O fs passa pelos mesmos pesos e depois pela média ao longo da luva. ATENÇÃO: B&DJ não propõem
+   filtro para o fs (dizem que o fs é mais sensível a camadas finas que o qt); esta é uma hipótese
+   do gerador.
 2. Luva de atrito: média em 134 mm (cone 10 cm²) ou 164 mm (15 cm²), com centro ~0,10–0,12 m
    acima da ponta; em metade dos perfis o software alinhou o fs à ponta, na outra metade não.
 3. u2: suavização curta (≈ 0,5 dc) e atraso de primeira ordem (saturação do filtro).
@@ -40,7 +43,8 @@ def pesos_bdj(z, q, dc, z_topo=0.0, zref=4.0, mz=3.0, m50=0.5, mq=2.0, janela=30
     razao = np.clip(q[idx] / q[:, None], 1e-4, 1e4)
     C1 = np.where(zp >= 0, 1.0, np.where(zp >= -4, 1.0 + zp / 8.0, 0.5))
     C2 = np.where(zp >= 0, 1.0, 0.8)
-    z50 = 1.0 + 2.0 * (C2 * zref - 1.0) * (1.0 - 1.0 / (1.0 + razao ** m50))
+    # eq. (7): a razão é qt na PONTA / qt no ponto z' (solo mais fraco longe da ponta é sentido mais longe)
+    z50 = 1.0 + 2.0 * (C2 * zref - 1.0) * (1.0 - 1.0 / (1.0 + (1.0 / razao) ** m50))
     w1 = C1 / (1.0 + np.abs(zp / z50) ** mz)
     w2 = np.sqrt(2.0 / (1.0 + razao ** mq))
     w = w1 * w2 * valido

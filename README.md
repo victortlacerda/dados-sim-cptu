@@ -2,7 +2,8 @@
 
 Banco de **perfis de CPTu (qc, fs, u2)** gerados de forma que cada ponto caia, de propósito, numa zona
 conhecida do ábaco **SBTn de Robertson**. Como a estratigrafia e o estado do solo são conhecidos, cada perfil
-sai **rotulado** com a zona SBTn, su, OCR, Dr e St, pronto para treinar um classificador de estratigrafia.
+sai **rotulado** com a zona SBTn (Robertson 1990), a classe de comportamento de Robertson (2016), su, OCR,
+Dr e St, pronto para treinar um classificador de estratigrafia.
 
 O que torna o banco útil para ML é que o "medido" **não** é a verdade. Ele passa pelos efeitos que atrapalham
 a interpretação de um ensaio real:
@@ -13,8 +14,8 @@ a interpretação de um ensaio real:
 3. **u2 com atraso e dessaturação** do filtro, **paradas para emenda de haste** a cada 1 m;
 4. **ruído, resolução e deriva de zero** dos sensores, transiente térmico e **pré-furo**.
 
-Fundamentação: Robertson (1990, 2009, 2010, 2016); Robertson & Wride (1998); Robertson & Cabal (2010);
-Ladd & Foott (1974, SHANSEP); Kulhawy & Mayne (1990); Boulanger & DeJong (2018).
+Fundamentação: Robertson (1990, 2009, 2016); Robertson & Wride (1998); Robertson & Cabal (2010);
+Ladd & Foott (1974, SHANSEP); Kulhawy & Mayne (1990); Boulanger & DeJong (2018). Referências completas no fim.
 
 ---
 
@@ -93,7 +94,16 @@ e dentro de faixas usuais de campo (qt ≤ 50 MPa, fs ≤ 800 kPa e uma faixa de
 **Variabilidade natural.** Dentro da camada, qt − σv0 e Fr variam por um campo lognormal correlacionado
 (CV de 4–12% e 5–15%, comprimento de correlação de 0,2 a 0,8 m).
 
-**Rótulo.** O SBTn de cada ponto é **recalculado pelo ábaco** a partir dos valores verdadeiros (σv0 e u0
+**Rótulos de classe.** São dois, ambos recalculados a partir dos valores verdadeiros:
+
+- `sbtn`: zona 1–9 de Robertson (1990). Zonas 2–7 pelos limites de Ic (Robertson & Wride 1998); zonas 1, 8 e 9
+  por ajustes aproximados das curvas da figura de 1990 (ver Limitações).
+- `sbt2016`: classe 1–7 de Robertson (2016, Fig. 4), toda definida por equações publicadas:
+  `IB = 100(Qtn + 10)/(Qtn·Fr + 70)` (> 32 arenoso, 22–32 transicional, < 22 argiloso),
+  `CD = (Qtn − 11)(1 + 0,06Fr)^17` (> 70 dilatante) e CCS onde Qtn < 10 e Fr < 2% (St > ~3,5).
+  Classes: 1 CCS, 2 CC, 3 CD, 4 TC, 5 TD, 6 SC, 7 SD.
+
+**Rótulo SBTn 1990.** O SBTn de cada ponto é **recalculado pelo ábaco** a partir dos valores verdadeiros (σv0 e u0
 verdadeiros). Rótulo e sinal nunca se contradizem. Cerca de 94% dos pontos ficam na zona-alvo da camada; o
 resto está perto das fronteiras do ábaco por causa da variabilidade. Os dois rótulos ficam no banco:
 `sbtn` (ponto) e `zona_camada` (unidade geológica).
@@ -106,12 +116,15 @@ resto está perto das fronteiras do ábaco por causa da variabilidade. Os dois r
 z'   = (z − z_ponta)/dc                                    (positivo abaixo da ponta)
 w1   = C1 / [1 + |z'/z'50|^mz]
 C1   = 1 abaixo da ponta ;  1 + z'/8 entre −4 e 0 ;  0,5 acima de −4 dc
-z'50 = 1 + 2·(C2·z'50,ref − 1)·[1 − 1/(1 + (qt(z')/qt_ponta)^m50)],   C2 = 1 abaixo, 0,8 acima
+z'50 = 1 + 2·(C2·z'50,ref − 1)·[1 − 1/(1 + (qt_ponta/qt(z'))^m50)],   C2 = 1 abaixo, 0,8 acima
 w2   = √{2 / [1 + (qt(z')/qt_ponta)^mq]}                   (o solo mais fraco pesa mais)
 qt_medido(z) = Σ w1·w2·qt / Σ w1·w2
 ```
 
-z'50,ref = 4, mz = 3, m50 = 0,5, mq = 2. O fs passa pelos mesmos pesos e depois pela média ao longo da luva.
+z'50,ref = 4, mz = 3, m50 = 0,5, mq = 2 (eqs. 3–8 do artigo, conferidas no original). O fs passa pelos mesmos
+pesos e depois pela média ao longo da luva. **Isso é uma hipótese do gerador:** B&DJ não propõem um filtro para o
+fs; observam que o fs é mais sensível a camadas finas que o qt e obtêm o fs corrigido a partir do qt, mantendo o
+par (Q, F) na mesma linha radial do Ic.
 
 | efeito | como entra | faixa sorteada |
 |---|---|---|
@@ -142,9 +155,9 @@ z'50,ref = 4, mz = 3, m50 = 0,5, mq = 2. O fs passa pelos mesmos pesos e depois 
   - medido: `qc_kPa`, `fs_kPa`, `u2_kPa`, `qt_kPa`;
   - verdade: `qt_verd_kPa`, `fs_verd_kPa`, `u2_verd_kPa`, `sv0_kPa`, `u0_kPa`, `gamma_kN_m3`, `Ic_verd`,
     `Qtn_verd`, `Fr_verd`, `Bq_verd`;
-  - **rótulos**: `sbtn` (zona do ponto), `zona_camada`, `id_camada`, `su_kPa` (só finos), `OCR`,
+  - **rótulos**: `sbtn` (zona do ponto, 1990), `sbt2016` (classe 2016), `zona_camada`, `id_camada`, `su_kPa` (só finos), `OCR`,
     `Dr` (só grossos), `St` (só finos, pela relação 7,1/Fr);
-  - baseline: `Ic_med`, `Qtn_med`, `Fr_med`, `Bq_med`, `sbtn_med`, `su_med_kPa`, `OCR_med`, `Dr_med`;
+  - baseline: `Ic_med`, `Qtn_med`, `Fr_med`, `Bq_med`, `sbtn_med`, `sbt2016_med`, `su_med_kPa`, `OCR_med`, `Dr_med`;
   - auxiliares: `dist_fronteira_m`, `espessura_camada_m`, `z_m`, `id`, `n_pontos`, `divisao`, `nomes_zona`.
 - **`perfis.csv`** (`;` e vírgula decimal, abre no Excel): uma linha por perfil com cenário, NA, cone,
   razão de áreas, ruídos, derivas, flags (pré-furo, dessaturado, paradas, fs alinhado), semente e **`divisao`**.
@@ -176,7 +189,8 @@ df = tabela_pontos(d, meta, divisoes=["treino"])   # uma linha por ponto medido
 | F1 | pontos verdadeiros no ábaco Qtn–Fr com as fronteiras (confere a inversão) |
 | F2 | distribuição das zonas e das espessuras |
 | F3 | efeito de camada fina: qt medido/verdadeiro × espessura/dc, rígida em mole e mole em rígida |
-| F4 | matrizes de confusão: ábaco nos dados medidos × classificador |
+| F4 | matrizes de confusão: ábaco nos dados medidos × classificador (SBTn 1990) |
+| F4b | o mesmo para as 7 classes de Robertson (2016) |
 | F5 | acerto × espessura da camada e × distância à fronteira |
 | F6 | su (Nkt = 14), OCR (0,33·Qt) e Dr (Kulhawy & Mayne) contra a verdade |
 | F7 | curva de aprendizado: F1 macro × nº de perfis de treino |
@@ -187,21 +201,24 @@ de 5, 15 e 41 pontos (10, 30 e 82 cm). É um ponto de partida para o artigo, nã
 
 ### Resultados iniciais (1000 perfis, semente 2026, teste = 100 perfis / 133 mil pontos)
 
-| método | acerto | acerto balanceado | F1 macro | acerto em camadas < 40 cm |
-|---|---|---|---|---|
-| ábaco SBTn nos dados medidos | 82,9% | 80,0% | 82,0% | 51,3% |
-| classificador (gradient boosting + janelas) | 90,2% | 90,8% | 90,0% | 66,3% |
+Rodada de 01/12/2026, já com o z'50 de Boulanger & DeJong corrigido.
 
-- O ábaco erra mais o **fino sensível** (recall de 51%, confundido com argila) e o **orgânico** (66%). Os dois ficam
-  perto de fronteiras e sofrem com o γ estimado e com a deriva do fs, que é muito baixo nesses solos.
-  O classificador sobe ambos para cerca de 90%.
-- **Camada fina** (F3): uma camada rígida com menos de 5 dc (~18 cm) é lida com cerca de 66% do qt verdadeiro;
-  uma camada mole com essa espessura é lida 2,6 vezes acima. Com mais de ~20 dc o efeito some.
-  Perto das fronteiras (< 5 cm) o acerto do ábaco cai para ~45%.
-- **Curva de aprendizado** (F7): F1 macro de 84% com 10 perfis, 89% com 100 e 90% com 800. O ganho acima de
-  ~200 perfis é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
-- **Correlações de rotina** (F6): su com Nkt = 14 fica dentro de ±30% em 77% dos pontos; OCR = 0,33·Qt
-  em 57%; Dr de Kulhawy & Mayne com erro absoluto < 0,10 em 67% (viés de +0,07).
+| rótulo | método | acerto | acerto balanceado | F1 macro | camadas < 40 cm |
+|---|---|---|---|---|---|
+| SBTn 1990 (9 zonas) | ábaco nos dados medidos | 83,0% | 79,5% | 81,8% | 52,7% |
+| SBTn 1990 (9 zonas) | classificador (gradient boosting + janelas) | 90,1% | 90,4% | 89,8% | 67,9% |
+| SBT 2016 (7 classes) | ábaco nos dados medidos | 87,0% | 84,5% | 84,1% | — |
+| SBT 2016 (7 classes) | classificador | 90,1% | 89,0% | 88,0% | — |
+
+- O ábaco de 1990 erra mais o **fino sensível** (recall de 55%, confundido com argila), o **orgânico** (72%) e a
+  **areia densa** (74%, que perde pico em camadas finas). O classificador leva esses três para 86–95%.
+- **Camada fina** (F3): uma camada rígida em solo mole com menos de 5 dc (~18 cm) é lida com ~40% do qt
+  verdadeiro, com 5–10 dc com ~65% e só passa de 95% acima de ~20 dc. Uma camada mole em solo rígido é resolvida
+  bem melhor (1,5× o valor verdadeiro abaixo de 5 dc e ~1,0 acima de 10 dc), como descrevem Boulanger & DeJong.
+- **Curva de aprendizado** (F7): F1 macro de 83% com 10 perfis, 89% com 100 e 90% com 400–800. Acima de ~200
+  perfis o ganho é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
+- **Correlações de rotina** (F6): su com Nkt = 14 fica dentro de ±30% em 81% dos pontos; OCR = 0,33·Qt
+  em 60%; Dr de Kulhawy & Mayne com erro absoluto < 0,10 em 69% (viés de +0,06).
 
 ## Verificações (`testes/`)
 
@@ -215,15 +232,21 @@ de 5, 15 e 41 pontos (10, 30 e 82 cm). É um ponto de partida para o artigo, nã
 8. Sem ruído, qt = qc + (1 − a)·u2; a mesma semente gera o mesmo perfil.
 9. Sem efeito de cone nem ruído, o medido reproduz a verdade.
 10. Rótulos coerentes: su só em finos, Dr só em grossos, OCR ≥ 1, qt > σv0, fs > 0 e u2 ≈ u0 em areia limpa.
+11. z'50 de B&DJ: solo mais fraco abaixo da ponta é sentido mais longe (direção da eq. 7).
+12. Pontos conhecidos caem nas classes certas de Robertson (2016).
 
 ## Limitações (para escrever no artigo)
 
 - **Rótulos condicionados ao ábaco.** O SBTn é *comportamento*, não granulometria. O banco ensina o classificador
   a reproduzir o ábaco aplicado ao solo sem efeitos de medição. Para "SUCS verdadeira" seria preciso um modelo
   granulometria → resposta do cone, que não existe de forma confiável.
-- **Fronteiras das zonas 1, 8 e 9**: são as equações aproximadas de Robertson (2010) como costumam ser
-  implementadas em software. **Conferir as constantes no original antes de publicar.** O mesmo vale para a forma
-  exata de z'50 e w2 de Boulanger & DeJong (2018), reconstruída a partir do artigo.
+- **Fronteiras das zonas 1, 8 e 9 (1990)**: são ajustes aproximados das curvas da figura de Robertson (1990),
+  como costumam aparecer em software. **Não estão em Robertson (2010) nem em Robertson (2016)** (conferido);
+  Robertson (2010) trata do ábaco não normalizado (qc/pa × Rf). Para o artigo há duas saídas: usar o rótulo
+  `sbt2016`, que só tem equações publicadas, ou citar a fonte exata dos ajustes de 1990 (por exemplo, o
+  *Guide to Cone Penetration Testing* de Robertson & Cabal, se estiver lá — conferir).
+- As equações do filtro de Boulanger & DeJong (2018) foram conferidas no original (eqs. 3–8). Uma versão anterior
+  do código tinha a razão de qt do z'50 invertida; corrigida em 01/12/2026.
 - Solos residuais e saprolíticos (comuns no Brasil) **não** seguem o ábaco de solos sedimentares; o banco não os
   representa. Uma validação com sondagens brasileiras tende a cair nas zonas 8/9 ou fora delas.
 - O filtro de camada fina é calibrado para areias/argilas (B&DJ); não há efeito de inclinação da haste, atrito
@@ -245,6 +268,26 @@ cptu_sim/
 exemplo.py  gerar_banco.py  analisar.py
 testes/test_modelo.py
 ```
+
+## Referências
+
+- Boulanger, R.W. & DeJong, J.T. (2018). Inverse filtering procedure to correct cone penetration data for
+  thin-layer and transition effects. In: Hicks, Pisanò & Peuchen (eds.), *Cone Penetration Testing 2018*,
+  Delft University of Technology / CRC Press, p. 25–44.
+- Kulhawy, F.H. & Mayne, P.W. (1990). *Manual on estimating soil properties for foundation design*. EPRI EL-6800.
+- Ladd, C.C. & Foott, R. (1974). New design procedure for stability of soft clays. *J. Geotech. Eng. Div.*, ASCE, 100(GT7).
+- Robertson, P.K. (1990). Soil classification using the cone penetration test. *Can. Geotech. J.*, 27(1), 151–158.
+- Robertson, P.K. (2009). Interpretation of cone penetration tests — a unified approach. *Can. Geotech. J.*, 46(11), 1337–1355.
+- Robertson, P.K. (2010). Soil behaviour type from the CPT: an update. *2nd Int. Symp. on Cone Penetration Testing
+  (CPT'10)*, Huntington Beach (ábaco não normalizado; não contém as fronteiras das zonas 1, 8 e 9).
+- Robertson, P.K. (2016). Cone penetration test (CPT)-based soil behaviour type (SBT) classification system — an
+  update. *Can. Geotech. J.*, 53(12), 1910–1927. doi:10.1139/cgj-2016-0044
+- Robertson, P.K. & Cabal, K.L. (2010). Estimating soil unit weight from CPT. *CPT'10*, Huntington Beach.
+- Robertson, P.K. & Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test.
+  *Can. Geotech. J.*, 35(3), 442–459.
+
+As referências de 1990, 2009, Kulhawy & Mayne, Ladd & Foott e Robertson & Wride foram escritas de memória:
+conferir volume e páginas antes de publicar.
 
 ## Próximos passos sugeridos
 

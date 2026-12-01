@@ -3,7 +3,7 @@
 F1 ábaco Qtn–Fr com os pontos verdadeiros (confere a inversão)
 F2 distribuição das zonas e das espessuras de camada
 F3 efeito de camada fina: qt medido / qt verdadeiro × espessura/dc
-F4 matrizes de confusão: ábaco nos dados medidos × classificador treinado no banco
+F4 matrizes de confusão: ábaco nos dados medidos × classificador (SBTn 1990 e SBT 2016)
 F5 acerto × espessura da camada e × distância à fronteira
 F6 su, OCR e Dr pelas correlações de rotina × verdade
 F7 curva de aprendizado (macro-F1 × nº de perfis de treino)
@@ -36,7 +36,7 @@ plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": 0.3})
 
 # ------------------------------------------------------------------ atributos para ML
 COLS = ["qc_kPa", "fs_kPa", "u2_kPa", "qt_kPa", "Ic_med", "Qtn_med", "Fr_med", "Bq_med", "sbtn_med",
-        "sbtn", "zona_camada", "dist_fronteira_m", "espessura_camada_m", "su_kPa", "OCR", "Dr",
+        "sbtn", "sbt2016", "sbt2016_med", "zona_camada", "dist_fronteira_m", "espessura_camada_m", "su_kPa", "OCR", "Dr",
         "su_med_kPa", "OCR_med", "Dr_med"]
 
 
@@ -67,9 +67,9 @@ def atributos(df):
     return X
 
 
-def metricas(y, p):
+def metricas(y, p, rotulos=ZONAS):
     return dict(acerto=accuracy_score(y, p), acerto_balanceado=balanced_accuracy_score(y, p),
-                f1_macro=f1_score(y, p, average="macro", labels=ZONAS, zero_division=0))
+                f1_macro=f1_score(y, p, average="macro", labels=rotulos, zero_division=0))
 
 
 def treinar(Xtr, ytr, semente=0):
@@ -166,23 +166,27 @@ def f3_camada_fina(tf, pasta):
     plt.close(fig)
 
 
-def f4_confusao(y, p_abaco, p_ml, pasta):
+def f4_confusao(y, p_abaco, p_ml, pasta, rotulos=ZONAS, nomes=None, arquivo="F4_confusao.png",
+                sistema="SBTn 1990"):
+    nomes = nomes or rotulos
+    nr = len(rotulos)
     fig, axs = plt.subplots(1, 2, figsize=(12, 5.2))
-    for ax, p, tit in zip(axs, (p_abaco, p_ml), ("Ábaco SBTn nos dados medidos", "Classificador treinado no banco")):
-        cm = confusion_matrix(y, p, labels=ZONAS).astype(float)
+    for ax, p, tit in zip(axs, (p_abaco, p_ml), (f"Ábaco {sistema} nos dados medidos",
+                                                  f"Classificador treinado no banco ({sistema})")):
+        cm = confusion_matrix(y, p, labels=rotulos).astype(float)
         cm /= np.maximum(cm.sum(1, keepdims=True), 1)
         ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
-        for a in range(9):
-            for b in range(9):
+        for a in range(nr):
+            for b in range(nr):
                 if cm[a, b] >= 0.01:
                     ax.text(b, a, f"{100 * cm[a, b]:.0f}", ha="center", va="center", fontsize=7,
                             color="white" if cm[a, b] > 0.5 else "black")
-        ax.set(xticks=range(9), yticks=range(9), xticklabels=ZONAS, yticklabels=ZONAS,
-               xlabel="zona prevista", ylabel="zona verdadeira",
+        ax.set(xticks=range(nr), yticks=range(nr), xticklabels=nomes, yticklabels=nomes,
+               xlabel="classe prevista", ylabel="classe verdadeira",
                title=f"F4 – {tit}\nacerto bal. = {100 * balanced_accuracy_score(y, p):.1f}%")
         ax.grid(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(pasta, "F4_confusao.png"), dpi=150)
+    fig.savefig(os.path.join(pasta, arquivo), dpi=150)
     plt.close(fig)
 
 
@@ -299,6 +303,18 @@ def main():
     m_ml = metricas(yte, p_ml)
     f4_confusao(yte, te["sbtn_med"].values, p_ml, pasta)
     f5_espessura(te, p_ml, pasta)
+    # SBT de Robertson (2016): 7 classes com fronteiras publicadas como equações
+    print("Treinando o classificador para o SBT 2016...")
+    R16 = list(range(1, 8))
+    s16 = (tr["sbt2016"] > 0).values
+    clf16 = treinar(Xtr[s16], tr["sbt2016"].values[s16])
+    y16 = te["sbt2016"].values
+    v16 = y16 > 0
+    p16 = clf16.predict(Xte[v16])
+    m16_abaco = metricas(y16[v16], te["sbt2016_med"].values[v16], R16)
+    m16_ml = metricas(y16[v16], p16, R16)
+    f4_confusao(y16[v16], te["sbt2016_med"].values[v16], p16, pasta, R16,
+                [sbtn.SIGLAS_SBT2016[k] for k in R16], "F4b_confusao_sbt2016.png", "SBT 2016")
     par = f6_parametros(te, pasta)
     curva = None
     if not a.sem_curva:
@@ -324,7 +340,13 @@ def main():
         f"{100 * m_abaco['f1_macro']:.1f}% | {100 * (te['sbtn_med'][fina] == te['sbtn'][fina]).mean():.1f}% |",
         f"| classificador (HistGradientBoosting) | {100 * m_ml['acerto']:.1f}% | {100 * m_ml['acerto_balanceado']:.1f}% | "
         f"{100 * m_ml['f1_macro']:.1f}% | {100 * (p_ml[fina.values] == te['sbtn'][fina]).mean():.1f}% |", "",
-        "### Recall por zona", "", pd.DataFrame(por_zona).round(1).to_markdown(index=False), "",
+        "## Classificação SBT de Robertson (2016) — 7 classes, fronteiras publicadas (IB, CD, Fr < 2%)", "",
+        "| método | acerto | acerto balanceado | F1 macro |", "|---|---|---|---|",
+        f"| ábaco 2016 nos dados medidos | {100 * m16_abaco['acerto']:.1f}% | {100 * m16_abaco['acerto_balanceado']:.1f}% | "
+        f"{100 * m16_abaco['f1_macro']:.1f}% |",
+        f"| classificador | {100 * m16_ml['acerto']:.1f}% | {100 * m16_ml['acerto_balanceado']:.1f}% | "
+        f"{100 * m16_ml['f1_macro']:.1f}% |", "",
+        "### Recall por zona (SBTn 1990)", "", pd.DataFrame(por_zona).round(1).to_markdown(index=False), "",
         "## Efeito de camada fina (F3)", "",
         f"{len(tf)} camadas < 1,5 m analisadas. Mediana de qt medido/qt verdadeiro:", "",
     ]

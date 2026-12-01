@@ -266,6 +266,7 @@ def perfil_verdadeiro(rng, camadas, z, zw):
     Qtn, Fr, Bq, Ic, _ = sbtn.normalizar(qt, fs, u2, sv, u0)
     zona = sbtn.zona_sbtn(Qtn, Fr)
     return dict(z=z, sv=sv, u0=u0, qt=qt, fs=fs, u2=u2, Qtn=Qtn, Fr=Fr, Bq=Bq, Ic=Ic, sbtn=zona,
+                sbt2016=sbtn.sbt_2016(Qtn, Fr),
                 zona_camada=np.array([camadas[i]["zona_alvo"] for i in idc], dtype=np.int8),
                 id_camada=idc.astype(np.int16), gamma=gam,
                 su=out["su"], OCR=out["OCR"], Dr=out["Dr"], St=out["St"])
