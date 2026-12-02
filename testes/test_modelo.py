@@ -148,3 +148,13 @@ def test_sbt_2016():
     Qtn = np.array([5, 5, 100, 20, 50, 20, 30])
     Fr = np.array([0.5, 4, 0.5, 0.5, 6, 2, 2])
     assert list(sbtn.sbt_2016(Qtn, Fr)) == [1, 2, 7, 6, 3, 4, 5]
+
+
+# 13. Kc atualizado (Robertson 2021/2022, CPT Guide): 1 em areia limpa, contínuo em Ic = 1,7, 8 em Ic = 2,95
+def test_Kc_guia():
+    assert sbtn.Kc(1.5) == 1.0
+    assert abs(sbtn.Kc(1.7001) - 1.0) < 0.05
+    assert abs(sbtn.Kc(2.95) - 8.0) < 1e-9
+    assert sbtn.Kc(3.5) == sbtn.Kc(3.0)          # não estende além de Ic = 3,0
+    Ic = np.linspace(1.7, 3.0, 50)
+    assert np.all(np.diff(sbtn.Kc(Ic)) > 0)

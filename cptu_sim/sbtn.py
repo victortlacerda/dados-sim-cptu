@@ -4,7 +4,8 @@ e as funções inversas usadas para GERAR qt, fs e u2 coerentes.
 Referências
 -----------
 Robertson (1990) – ábaco normalizado Qt–Fr e Qt–Bq.
-Robertson & Wride (1998) – Ic e Kc (areia limpa equivalente).
+Robertson & Wride (1998) – Ic.
+Robertson (2021/2022) via Guide to CPT (Robertson & Cabal 2022) – Kc atualizado (areia limpa equivalente).
 Robertson (2009) – Qtn com expoente n variável: n = 0,381·Ic + 0,05·σ'v0/pa − 0,15 ≤ 1.
 Robertson (2016) – ábaco atualizado por comportamento (7 classes, `sbt_2016`), Can. Geotech. J. 53(12).
 As fronteiras das zonas 1, 8 e 9 do ábaco de 1990 em `zona_sbtn` são AJUSTES APROXIMADOS da figura
@@ -145,10 +146,18 @@ def sbt_2016(Qtn, Fr):
 
 
 def Kc(Ic):
-    """Fator de areia limpa equivalente de Robertson & Wride (1998), limitado a Ic ≤ 2,6."""
-    Ic = np.clip(np.asarray(Ic, dtype=float), 0, 2.6)
-    k = -0.403 * Ic ** 4 + 5.581 * Ic ** 3 - 21.63 * Ic ** 2 + 33.75 * Ic - 17.88
-    return np.where(Ic <= 1.64, 1.0, k)
+    """Fator de areia limpa equivalente, Qtn,cs = Kc·Qtn — forma atualizada de Robertson (2021/2022),
+    como no Guide to CPT (Robertson & Cabal 2022, 7ª ed.):
+
+        Kc = 1,0                                   se Ic ≤ 1,7
+        Kc ≈ 15 − 14 / [1 + (Ic/2,95)^11]          se Ic ≤ 3,0 (não estender além de 3,0)
+
+    Acima de Ic = 3,0 (penetração não drenada) o valor fica limitado ao de Ic = 3,0.
+    (Substitui a forma de Robertson & Wride 1998 usada até 01/12/2026.)
+    """
+    Ic = np.clip(np.asarray(Ic, dtype=float), 0, 3.0)
+    k = 15.0 - 14.0 / (1.0 + (Ic / 2.95) ** 11)
+    return np.where(Ic <= 1.7, 1.0, k)
 
 
 def gamma_robertson_cabal(qt, fs):

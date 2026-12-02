@@ -14,7 +14,7 @@ a interpretação de um ensaio real:
 3. **u2 com atraso e dessaturação** do filtro, **paradas para emenda de haste** a cada 1 m;
 4. **ruído, resolução e deriva de zero** dos sensores, transiente térmico e **pré-furo**.
 
-Fundamentação: Robertson (1990, 2009, 2016); Robertson & Wride (1998); Robertson & Cabal (2010);
+Fundamentação: Robertson (1990, 2009, 2016, 2021/2022); Robertson & Wride (1998); Robertson & Cabal (2010, 2022);
 Ladd & Foott (1974, SHANSEP); Kulhawy & Mayne (1990); Boulanger & DeJong (2018). Referências completas no fim.
 
 ---
@@ -69,7 +69,9 @@ qt − σv0 = Nkt · su                                 Nkt ~ N(14; 2,5), de 8 a
 
 ```
 Qtn,cs = 305 · QC · OCR^0,18 · QA · Dr²             Kulhawy & Mayne (1990): compressibilidade, OCR, envelhecimento
-Qtn    = Qtn,cs / Kc(Ic)                            Robertson & Wride (1998): areia limpa equivalente
+Qtn    = Qtn,cs / Kc(Ic)                            areia limpa equivalente: Kc = 1 (Ic ≤ 1,7);
+                                                    Kc ≈ 15 − 14/[1 + (Ic/2,95)^11] (Ic ≤ 3,0)
+                                                    Robertson (2021/2022), conforme o CPT Guide (2022)
 qt − σv0 = Qtn · pa · (σ'v0/pa)^n                   com n = 0,381·Ic + 0,05·σ'v0/pa − 0,15 ≤ 1  (Robertson 2009)
 ```
 
@@ -83,7 +85,7 @@ Ic = [(3,47 − log Qtn)² + (log Fr + 1,22)²]^0,5
 No fino sensível (zona 1), Fr vem da sensibilidade: `Fr = 7,1/St` (Robertson 2009).
 
 **Poropressão.** Bq "não drenado" cai com o OCR (`Bq = Bq_NC − b·log OCR`, de modo que argilas muito
-sobreadensadas ficam com Bq ≈ 0 ou negativo). A drenagem é parcial em função de Ic:
+sobreadensadas ficam com Bq ≈ 0 ou negativo). Em grossos drenados, Δu ≈ 0 (Bq drenado entre −0,0015 e +0,001). A drenagem é parcial em função de Ic:
 `fd = (Ic − 2,2)/0,7`, limitado a [0, 1], e `Bq = fd·Bq_u + (1 − fd)·Bq_drenado`.
 Assim `u2 = u0 + Bq·(qt − σv0)`, com u2 = 0 acima do NA e u2 ≥ −90 kPa (cavitação).
 
@@ -202,26 +204,26 @@ O classificador de referência é um `HistGradientBoostingClassifier` (com pesos
 ponto, log qt, log fs, Rf, Bq, Ic, Qtn, Fr, z e área do cone, mais médias, desvios e extremos em janelas móveis
 de 5, 15 e 41 pontos (10, 30 e 82 cm). É um ponto de partida para o artigo, não o modelo final.
 
-### Resultados iniciais (1000 perfis, semente 2026, teste = 100 perfis / 133 mil pontos)
+### Resultados iniciais (1000 perfis, semente 2026, teste = 100 perfis / 130 mil pontos)
 
-Rodada de 01/12/2026, já com o z'50 de Boulanger & DeJong corrigido.
+Rodada de 01/12/2026, com o z'50 de Boulanger & DeJong corrigido, o Kc atualizado e o Dr de rotina do CPT Guide.
 
 | rótulo | método | acerto | acerto balanceado | F1 macro | camadas < 40 cm |
 |---|---|---|---|---|---|
-| SBTn 1990 (9 zonas) | ábaco nos dados medidos | 83,0% | 79,5% | 81,8% | 52,7% |
-| SBTn 1990 (9 zonas) | classificador (gradient boosting + janelas) | 90,1% | 90,4% | 89,8% | 67,9% |
-| SBT 2016 (7 classes) | ábaco nos dados medidos | 87,0% | 84,5% | 84,1% | — |
-| SBT 2016 (7 classes) | classificador | 90,1% | 89,0% | 88,0% | — |
+| **SBT 2016 (7 classes)** | ábaco nos dados medidos | 87,2% | 84,4% | 84,2% | — |
+| **SBT 2016 (7 classes)** | classificador | 89,4% | 88,1% | 87,0% | — |
+| SBTn 1990 (9 zonas) | ábaco nos dados medidos | 82,8% | 79,5% | 81,9% | 52,9% |
+| SBTn 1990 (9 zonas) | classificador (gradient boosting + janelas) | 90,4% | 90,8% | 90,3% | 65,9% |
 
-- O ábaco de 1990 erra mais o **fino sensível** (recall de 55%, confundido com argila), o **orgânico** (72%) e a
-  **areia densa** (74%, que perde pico em camadas finas). O classificador leva esses três para 86–95%.
-- **Camada fina** (F3): uma camada rígida em solo mole com menos de 5 dc (~18 cm) é lida com ~40% do qt
+- O ábaco de 1990 erra mais o **fino sensível** (recall de 55%, confundido com argila), o **orgânico** (70%) e a
+  **areia densa** (73%, que perde pico em camadas finas). O classificador leva esses três para 84–96%.
+- **Camada fina** (F3): uma camada rígida em solo mole com menos de 5 dc (~18 cm) é lida com ~39% do qt
   verdadeiro, com 5–10 dc com ~65% e só passa de 95% acima de ~20 dc. Uma camada mole em solo rígido é resolvida
   bem melhor (1,5× o valor verdadeiro abaixo de 5 dc e ~1,0 acima de 10 dc), como descrevem Boulanger & DeJong.
-- **Curva de aprendizado** (F7): F1 macro de 83% com 10 perfis, 89% com 100 e 90% com 400–800. Acima de ~200
-  perfis o ganho é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
+- **Curva de aprendizado** (F7): F1 macro de 84% com 10 perfis, 90% com 100 e 90–91% com 200–800. Acima de
+  ~200 perfis o ganho é pequeno para este classificador; modelos com mais capacidade (redes 1D) podem aproveitar mais.
 - **Correlações de rotina** (F6): su com Nkt = 14 fica dentro de ±30% em 81% dos pontos; OCR = 0,33·Qt
-  em 60%; Dr = √(Qtn,cs/350) com erro absoluto < 0,10 em 80% (viés de +0,02).
+  em 58%; Dr = √(Qtn,cs/350) com erro absoluto < 0,10 em 82% (viés de +0,02).
 
 ## Verificações (`testes/`)
 
@@ -237,6 +239,7 @@ Rodada de 01/12/2026, já com o z'50 de Boulanger & DeJong corrigido.
 10. Rótulos coerentes: su só em finos, Dr só em grossos, OCR ≥ 1, qt > σv0, fs > 0 e u2 ≈ u0 em areia limpa.
 11. z'50 de B&DJ: solo mais fraco abaixo da ponta é sentido mais longe (direção da eq. 7).
 12. Pontos conhecidos caem nas classes certas de Robertson (2016).
+13. Kc do CPT Guide: 1 em areia limpa, contínuo em Ic = 1,7, igual a 8 em Ic = 2,95, crescente e limitado a Ic = 3,0.
 
 ## Limitações (para escrever no artigo)
 
@@ -287,8 +290,8 @@ testes/test_modelo.py
   update. *Can. Geotech. J.*, 53(12), 1910–1927. doi:10.1139/cgj-2016-0044
 - Robertson, P.K. & Cabal, K.L. (2010). Estimating soil unit weight from CPT. *CPT'10*, Huntington Beach.
 - Robertson, P.K. & Cabal, K.L. (2022). *Guide to Cone Penetration Testing for Geotechnical Engineering*,
-  7th ed. Gregg Drilling LLC, Signal Hill, California (γ, n, Nkt, k = 0,33, St ≈ 7/Fr, Dr² = Qtn,cs/350, IB e CD
-  conferidos aqui).
+  7th ed. Gregg Drilling LLC, Signal Hill, California (γ, n, Nkt, k = 0,33, St ≈ 7/Fr, Dr² = Qtn,cs/350, IB, CD e o Kc atualizado
+  de Robertson 2021/2022 conferidos aqui).
 - Robertson, P.K. & Wride, C.E. (1998). Evaluating cyclic liquefaction potential using the cone penetration test.
   *Can. Geotech. J.*, 35(3), 442–459.
 

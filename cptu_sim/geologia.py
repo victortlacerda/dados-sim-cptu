@@ -9,7 +9,7 @@ Cada camada recebe uma zona-alvo do ábaco e duas coisas independentes:
     - finos (zonas 1, 2, 3, 4, 9):  su = S·OCR^m·σ'v0 (SHANSEP, Ladd & Foott 1974)
                                     qt − σv0 = Nkt·su
     - grossos (zonas 5, 6, 7, 8):   Qtn,cs = 305·QC·OCR^0,18·QA·Dr²  (Kulhawy & Mayne 1990)
-                                    Qtn = Qtn,cs / Kc(Ic)              (Robertson & Wride 1998)
+                                    Qtn = Qtn,cs / Kc(Ic)              (Kc de Robertson 2021/2022, CPT Guide)
 
 Com Qtn e Ic conhecidos, Fr sai invertendo a definição de Ic, e Bq sai do OCR e da drenagem
 (função de Ic). Daí: fs = Fr·(qt − σv0)/100 e u2 = u0 + Bq·(qt − σv0).
@@ -96,7 +96,7 @@ def _sortear_parametros(rng, zona, delta_sigp):
             Bq_nc=float(rng.uniform(0.70, 1.00) if zona == 1 else
                         rng.uniform(0.25, 0.55) if zona == 2 else rng.uniform(0.50, 0.80)),
             b_ocr=float(rng.uniform(0.35, 0.50)),
-            Bq_dren=float(rng.uniform(-0.004, 0.002)))
+            Bq_dren=float(rng.uniform(-0.0015, 0.001)))
         if zona == 1:
             p["St"] = float(np.exp(rng.uniform(np.log(6.0), np.log(25.0))))
             p["Ic_alvo"] = np.nan
@@ -115,7 +115,7 @@ def _sortear_parametros(rng, zona, delta_sigp):
             Ic_alvo=float(rng.uniform(*IC_FAIXA[zona])),
             # Bq se a camada se comportasse não drenada (só pesa em Ic > 2,2: drenagem parcial)
             Bq_nc=float(0.40 * (1 - Dr) - 0.10 * Dr), b_ocr=0.40,
-            Bq_dren=float(rng.uniform(-0.004, 0.002)))
+            Bq_dren=float(rng.uniform(-0.0015, 0.001)))
     return p
 
 
