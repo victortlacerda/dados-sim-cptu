@@ -41,7 +41,7 @@ automático de estratigrafia.
 | `resultados/` | resumo das análises, log e perfis (cópia de `saida/`) |
 | `figuras/` | figuras do artigo |
 | `testes/` | verificações |
-| `referencias/, docs/` | referências ABNT; manual técnico anterior e regras COBRAMSEG |
+| `referencias/, docs/` | referências ABNT; manual técnico anterior |
 
 ## Relação com outros repositórios
 
@@ -49,11 +49,9 @@ automático de estratigrafia.
 
 ---
 
-# Rascunho do artigo — formato COBRAMSEG 2026
+# Rascunho do artigo
 
-> Regras em [`docs/COBRAMSEG2026.md`](docs/COBRAMSEG2026.md): **4 a 8 páginas**, template oficial, sem divulgação comercial, resumo + abstract, referências ABNT. Texto entre **[colchetes]** indica o que falta escrever; o restante já é texto de rascunho a partir dos resultados do repositório.
-
-**Tema do congresso sugerido:** Ensaios de campo / inteligência artificial em geotecnia
+> Texto entre **[colchetes]** indica o que falta escrever; o restante já é texto de rascunho a partir dos resultados do repositório.
 
 **Título:** Classificação de estratigrafia por CPTu com aprendizado de máquina treinado em perfis sintéticos gerados pela inversão do ábaco SBTn
 
@@ -63,7 +61,7 @@ automático de estratigrafia.
 
 ## RESUMO
 
-[RESUMO — um parágrafo com contexto, objetivo, método, principais números e conclusão; mesmo conteúdo do abstract; conferir o limite de palavras no template (sugestão: até 200 palavras)]
+[RESUMO — um parágrafo com contexto, objetivo, método, principais números e conclusão; mesmo conteúdo do abstract; sugestão: até 200 palavras]
 
 [Rascunho] Foram gerados 1000 perfis sintéticos de CPTu com a estratigrafia conhecida, invertendo o ábaco SBTn de
 Robertson e incluindo os efeitos de transição e camada fina, da luva de atrito, da poropressão e do ruído dos sensores.
@@ -118,7 +116,7 @@ a validação em dados reais]
 
 [REFERÊNCIAS — ABNT NBR 6023, ordem alfabética; só o que for citado no texto. Lista de trabalho em [`referencias/REFERENCIAS.md`](referencias/REFERENCIAS.md)]
 
-## Orçamento de páginas (meta: 8 páginas no template)
+## Orçamento de páginas (estimativa)
 
 | parte | páginas | figuras/tabelas |
 |---|---|---|
